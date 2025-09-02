@@ -1,0 +1,63 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Item {
+    string name;
+    int quantity;
+
+public:
+    Item(string n, int q) {
+        name = n;
+        quantity = q;
+    }
+
+    void showItem() {
+        cout << "Item: " << name << " | Quantity: " << quantity << endl;
+    }
+
+    void addStock(int q) {
+        quantity += q;
+        cout << q << " added. New Quantity: " << quantity << endl;
+    }
+
+    void removeStock(int q) {
+        if (q <= quantity) {
+            quantity -= q;
+            cout << q << " removed. New Quantity: " << quantity << endl;
+        } else {
+            cout << "Not enough stock!\n";
+        }
+    }
+};
+
+int main() {
+    Item item1("Laptop", 10);
+
+    int choice, qty;
+
+    while (true) {
+        cout << "\n==== Storage Management ====\n";
+        cout << "1. Show Item\n";
+        cout << "2. Add Stock\n";
+        cout << "3. Remove Stock\n";
+        cout << "0. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) item1.showItem();
+        else if (choice == 2) {
+            cout << "Enter quantity to add: ";
+            cin >> qty;
+            item1.addStock(qty);
+        }
+        else if (choice == 3) {
+            cout << "Enter quantity to remove: ";
+            cin >> qty;
+            item1.removeStock(qty);
+        }
+        else if (choice == 0) break;
+        else cout << "Invalid choice!\n";
+    }
+    return 0;
+}
