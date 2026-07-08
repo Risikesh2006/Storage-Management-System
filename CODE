@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storage Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12161B;
+    --panel: #1A1F26;
+    --panel-alt: #20262E;
+    --border: #2E353D;
+    --text: #EDEFF2;
+    --muted: #8A94A3;
+    --orange: #FF7A29;
+    --orange-dim: rgba(255,122,41,0.12);
+    --steel: #5B8DEF;
+    --steel-dim: rgba(91,141,239,0.12);
+    --yellow: #FFC94A;
+    --green: #4ADE80;
+    --red: #FF5D5D;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,122,41,0.10), transparent 45%),
+      radial-gradient(circle at 88% 18%, rgba(91,141,239,0.10), transparent 40%);
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select {
+    font-family: 'Space Mono', monospace;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    width: 100%;
+  }
+  input:focus, select:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--steel);
+    outline-offset: 2px;
+  }
+  label { display: block; font-family: 'Space Mono', monospace; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 7px; }
+  .field { margin-bottom: 18px; }
+  .mono { font-family: 'Space Mono', monospace; }
+
+  /* ---------- HAZARD STRIPE ---------- */
+  .hazard {
+    height: 5px;
+    background: repeating-linear-gradient(-45deg, var(--orange), var(--orange) 12px, #12161B 12px, #12161B 24px);
+    opacity: .9;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  header.topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(18,22,27,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; white-space: nowrap; }
+  .brand .mark {
+    width: 28px; height: 28px; border-radius: 7px; background: var(--orange-dim); border: 1px solid rgba(255,122,41,.4);
+    display: flex; align-items: center; justify-content: center; color: var(--orange); font-size: 14px; font-weight: 800;
+  }
+  nav.menu { display: flex; gap: 4px; overflow-x: auto; }
+  nav.menu a {
+    font-family: 'Space Mono', monospace; font-size: 12.5px; color: var(--muted);
+    padding: 9px 14px; border-radius: 7px; white-space: nowrap; transition: all .15s ease;
+    border: 1px solid transparent;
+  }
+  nav.menu a:hover { color: var(--text); }
+  nav.menu a.active { color: var(--orange); background: var(--orange-dim); border-color: rgba(255,122,41,.35); }
+
+  /* ---------- LAYOUT ---------- */
+  main { max-width: 1200px; margin: 0 auto; padding: 44px 24px 90px; position: relative; z-index: 1; }
+  .page-head { margin-bottom: 32px; }
+  .kicker { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--steel); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 10px; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .subtext { color: var(--muted); font-size: .96rem; max-width: 560px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 19px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600; font-family: 'Space Mono', monospace;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--steel); color: var(--steel); transform: translateY(-1px); }
+  .btn-primary { background: var(--orange); color: #1A0D02; border-color: var(--orange); }
+  .btn-primary:hover { color: #1A0D02; box-shadow: 0 10px 24px rgba(255,122,41,.22); }
+  .btn-danger-outline { border-color: rgba(255,93,93,.4); color: var(--red); }
+  .btn-danger-outline:hover { border-color: var(--red); color: var(--red); }
+  .btn-sm { padding: 7px 13px; font-size: 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+
+  /* ---------- STATS ---------- */
+  .stat-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 44px; }
+  @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-card {
+    background: linear-gradient(160deg, var(--panel), var(--panel-alt));
+    border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card .label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+  .stat-card .value { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; }
+  .stat-card .value.orange { color: var(--orange); }
+  .stat-card .value.steel { color: var(--steel); }
+  .stat-card .value.yellow { color: var(--yellow); }
+  .stat-card .value.red { color: var(--red); }
+
+  .section { margin-bottom: 46px; }
+  .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+  .section-head-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+
+  /* ---------- ITEM GRID + GAUGE ---------- */
+  .item-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 640px) { .item-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .item-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .item-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .item-card:hover { border-color: var(--steel); transform: translateY(-3px); }
+  .item-card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .item-card h3 { font-size: 1.05rem; font-family: 'Space Grotesk', sans-serif; }
+  .item-card .qty { font-family: 'Space Mono', monospace; font-size: .85rem; color: var(--muted); }
+
+  .gauge { height: 8px; border-radius: 100px; background: var(--panel-alt); border: 1px solid var(--border); overflow: hidden; }
+  .gauge-fill { height: 100%; border-radius: 100px; transition: width .4s ease; }
+  .gauge-fill.ok { background: linear-gradient(90deg, var(--green), #2FBF71); }
+  .gauge-fill.low { background: linear-gradient(90deg, var(--yellow), #E0A020); }
+  .gauge-fill.out { background: linear-gradient(90deg, var(--red), #C53030); }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-family: 'Space Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 100px; border: 1px solid var(--border); }
+  .pill.ok { color: var(--green); border-color: rgba(74,222,128,.4); background: rgba(74,222,128,.06); }
+  .pill.low { color: var(--yellow); border-color: rgba(255,201,74,.4); background: rgba(255,201,74,.06); }
+  .pill.out { color: var(--red); border-color: rgba(255,93,93,.4); background: rgba(255,93,93,.06); }
+
+  .panel-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
+  .panel-box.narrow { max-width: 480px; }
+
+  /* ---------- TABLE ---------- */
+  table.data { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.data th {
+    text-align: left; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .07em; padding: 10px 14px; border-bottom: 1px solid var(--border);
+  }
+  table.data td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.data tr:last-child td { border-bottom: none; }
+  table.data tr:hover td { background: rgba(255,255,255,0.015); }
+  .id-tag { font-family: 'Space Mono', monospace; color: var(--steel); }
+
+  .empty { border: 1px dashed var(--border); border-radius: 12px; padding: 44px 24px; text-align: center; color: var(--muted); }
+  .empty .big { font-family: 'Space Grotesk', sans-serif; color: var(--text); margin-bottom: 8px; font-weight: 600; }
+
+  form.stacked { display: flex; flex-direction: column; gap: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 560px) { .form-row.two { grid-template-columns: 1fr 1fr; } }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--panel); border: 1px solid var(--orange); color: var(--orange);
+    font-family: 'Space Mono', monospace; font-size: 13px; padding: 12px 20px; border-radius: 9px;
+    opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 50;
+  }
+  .toast.error { border-color: var(--red); color: var(--red); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .breadcrumb { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .breadcrumb a:hover { color: var(--steel); }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 860px) { .detail-grid { grid-template-columns: 340px 1fr; } }
+
+  .id-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+  .id-card .mark-lg {
+    width: 52px; height: 52px; border-radius: 12px; background: var(--orange-dim); border: 1px solid rgba(255,122,41,.4);
+    display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 800; color: var(--orange); font-size: 1.2rem; margin-bottom: 18px;
+  }
+  .id-card h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; margin-bottom: 4px; }
+  .id-card .meta { color: var(--muted); font-size: .85rem; margin-bottom: 20px; }
+  .id-card .big-qty { font-family: 'Space Grotesk', sans-serif; font-size: 2.6rem; font-weight: 700; margin-bottom: 4px; }
+  .id-card .gauge { margin-bottom: 22px; }
+  .id-card dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; font-size: .88rem; }
+  .id-card dt { color: var(--muted); font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; align-self: center; }
+  .id-card dd { font-weight: 600; }
+
+  .log-type { font-family: 'Space Mono', monospace; font-size: 11px; padding: 3px 9px; border-radius: 6px; }
+  .log-type.create { color: var(--steel); background: var(--steel-dim); }
+  .log-type.add { color: var(--green); background: rgba(74,222,128,.08); }
+  .log-type.remove { color: var(--red); background: rgba(255,93,93,.08); }
+
+  footer.appfoot { border-top: 1px solid var(--border); padding: 26px; text-align: center; color: var(--muted); font-size: .8rem; font-family: 'Space Mono', monospace; position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">&#9670;</span> storage_manager</div>
+    <nav class="menu" id="mainNav">
+      <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#/inventory" data-route="inventory">Inventory</a>
+      <a href="#/add-item" data-route="add-item">Add Item</a>
+      <a href="#/add-stock" data-route="add-stock">Add Stock</a>
+      <a href="#/remove-stock" data-route="remove-stock">Remove Stock</a>
+      <a href="#/log" data-route="log">Activity Log</a>
+    </nav>
+  </div>
+</header>
+<div class="hazard"></div>
+
+<main id="app"></main>
+
+<footer class="appfoot">storage_manager &middot; runs entirely in this browser tab &middot; data resets on refresh</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE ============ */
+let nextItemId = 5;
+let nextLogSeq = 1;
+
+const state = {
+  items: [
+    { id: 1, name: "Laptop", quantity: 10, threshold: 5 },
+    { id: 2, name: "Wireless Mouse", quantity: 48, threshold: 10 },
+    { id: 3, name: "Mechanical Keyboard", quantity: 3, threshold: 5 },
+    { id: 4, name: "27in Monitor", quantity: 0, threshold: 4 }
+  ],
+  log: [] // { seq, itemId, itemName, type: 'create'|'add'|'remove', qty, resultQty }
+};
+
+/* ============ HELPERS ============ */
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function findItem(id) { return state.items.find(i => i.id === Number(id)); }
+function totalUnits() { return state.items.reduce((n, i) => n + i.quantity, 0); }
+function lowStockItems() { return state.items.filter(i => i.quantity > 0 && i.quantity <= i.threshold); }
+function outOfStockItems() { return state.items.filter(i => i.quantity === 0); }
+
+function statusOf(item) {
+  if (item.quantity === 0) return 'out';
+  if (item.quantity <= item.threshold) return 'low';
+  return 'ok';
+}
+function statusLabel(status) {
+  return status === 'out' ? 'Out of Stock' : status === 'low' ? 'Low Stock' : 'In Stock';
+}
+function gaugePct(item) {
+  const ref = Math.max(item.threshold * 4, 10);
+  return Math.max(3, Math.min(100, Math.round((item.quantity / ref) * 100)));
+}
+function addLog(item, type, qty) {
+  state.log.unshift({ seq: nextLogSeq++, itemId: item.id, itemName: item.name, type, qty, resultQty: item.quantity });
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ============ ROUTING ============ */
+function navigate(hash) { window.location.hash = hash; }
+
+function currentRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, '') || 'dashboard';
+  const [route, ...rest] = raw.split('/');
+  return { route, params: rest };
+}
+
+function render() {
+  const { route, params } = currentRoute();
+  document.querySelectorAll('#mainNav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === route);
+  });
+
+  const app = document.getElementById('app');
+  switch (route) {
+    case 'dashboard': app.innerHTML = viewDashboard(); break;
+    case 'inventory': app.innerHTML = viewInventory(); break;
+    case 'item': app.innerHTML = viewItemDetail(params[0]); break;
+    case 'add-item': app.innerHTML = viewAddItem(); break;
+    case 'add-stock': app.innerHTML = viewAddStock(params[0]); break;
+    case 'remove-stock': app.innerHTML = viewRemoveStock(params[0]); break;
+    case 'log': app.innerHTML = viewLog(); break;
+    default: app.innerHTML = viewDashboard();
+  }
+  wireAddStockSelect();
+  wireRemoveStockSelect();
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('DOMContentLoaded', render);
+
+/* ============ VIEW: DASHBOARD ============ */
+function viewDashboard() {
+  const low = lowStockItems();
+  const out = outOfStockItems();
+  const recent = state.log.slice(0, 6);
+
+  const recentRows = recent.length ? recent.map(l => `
+    <tr>
+      <td><span class="log-type ${l.type}">${l.type.toUpperCase()}</span></td>
+      <td>${esc(l.itemName)}</td>
+      <td class="mono">${l.type === 'create' ? '&mdash;' : (l.type === 'add' ? '+' : '-') + l.qty}</td>
+      <td class="mono">${l.resultQty}</td>
+    </tr>`).join('') : '';
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Overview</div>
+      <h1>Your stockroom, at a glance.</h1>
+      <p class="subtext">Track units on hand, catch low stock early, and see what's moved recently.</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#/add-item">+ Add Item</a>
+      <a class="btn" href="#/add-stock">Add Stock</a>
+      <a class="btn" href="#/remove-stock">Remove Stock</a>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">Total Items</div><div class="value">${state.items.length}</div></div>
+      <div class="stat-card"><div class="label">Units in Stock</div><div class="value steel">${totalUnits()}</div></div>
+      <div class="stat-card"><div class="label">Low Stock</div><div class="value yellow">${low.length}</div></div>
+      <div class="stat-card"><div class="label">Out of Stock</div><div class="value red">${out.length}</div></div>
+    </div>
+
+    ${(low.length || out.length) ? `
+    <div class="section">
+      <div class="section-title">Needs Attention</div>
+      <div class="item-grid">
+        ${[...out, ...low].map(i => itemCard(i)).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="section">
+      <div class="section-head-row">
+        <div class="section-title" style="margin-bottom:0;">Recent Activity</div>
+        <a class="btn btn-sm" href="#/log">View Full Log &rarr;</a>
+      </div>
+      ${recent.length ? `
+        <div class="panel-box">
+          <table class="data">
+            <thead><tr><th>Type</th><th>Item</th><th>Change</th><th>New Qty</th></tr></thead>
+            <tbody>${recentRows}</tbody>
+          </table>
+        </div>` : emptyState('No activity yet', 'Add stock or remove stock to see it show up here.')}
+    </div>
+  `;
+}
+
+function itemCard(item) {
+  const status = statusOf(item);
+  return `
+    <div class="item-card">
+      <div class="row">
+        <h3>${esc(item.name)}</h3>
+        <span class="pill ${status}">${statusLabel(status)}</span>
+      </div>
+      <div class="qty">${item.quantity} unit${item.quantity === 1 ? '' : 's'} on hand</div>
+      <div class="gauge"><div class="gauge-fill ${status}" style="width:${gaugePct(item)}%"></div></div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <a class="btn btn-sm" href="#/item/${item.id}">Display</a>
+        <a class="btn btn-sm" href="#/add-stock/${item.id}">+ Stock</a>
+      </div>
+    </div>`;
+}
+
+/* ============ VIEW: INVENTORY ============ */
+function viewInventory() {
+  return `
+    <div class="page-head">
+      <div class="kicker">Inventory</div>
+      <h1>All items in storage.</h1>
+      <p class="subtext">Every item you're tracking, with live stock levels.</p>
+    </div>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="#/add-item">+ Add Item</a>
+    </div>
+
+    ${state.items.length ? `<div class="item-grid">${state.items.map(itemCard).join('')}</div>`
+      : emptyState('No items yet', 'Add your first item to start tracking stock.', '#/add-item', 'Add an Item')}
+  `;
+}
+
+/* ============ VIEW: ITEM DETAIL (Display) ============ */
+function viewItemDetail(itemId) {
+  const item = findItem(itemId);
+  if (!item) return notFound('Item not found', '#/inventory', 'Back to Inventory');
+  const status = statusOf(item);
+
+  const history = state.log.filter(l => l.itemId === item.id).slice(0, 12).map(l => `
+    <tr>
+      <td><span class="log-type ${l.type}">${l.type.toUpperCase()}</span></td>
+      <td class="mono">${l.type === 'create' ? '&mdash;' : (l.type === 'add' ? '+' : '-') + l.qty}</td>
+      <td class="mono">${l.resultQty}</td>
+    </tr>`).join('');
+
+  const initials = item.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+  return `
+    <div class="breadcrumb"><a href="#/inventory">Inventory</a> / ${esc(item.name)}</div>
+    <div class="page-head">
+      <div class="kicker">Item Details</div>
+      <h1>${esc(item.name)}</h1>
+    </div>
+
+    <div class="detail-grid">
+      <div class="id-card">
+        <div class="mark-lg">${esc(initials)}</div>
+        <h2>${esc(item.name)}</h2>
+        <div class="meta">Low-stock threshold: ${item.threshold} units</div>
+
+        <div class="big-qty">${item.quantity}</div>
+        <div class="qty" style="margin-bottom:10px;">units on hand &middot; <span class="pill ${status}">${statusLabel(status)}</span></div>
+        <div class="gauge"><div class="gauge-fill ${status}" style="width:${gaugePct(item)}%"></div></div>
+
+        <div class="btn-row" style="margin-top:20px; margin-bottom:0;">
+          <a class="btn btn-sm btn-primary" href="#/add-stock/${item.id}">+ Add Stock</a>
+          <a class="btn btn-sm btn-danger-outline" href="#/remove-stock/${item.id}">&minus; Remove Stock</a>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="section-title">Stock History</div>
+        ${history ? `<table class="data"><thead><tr><th>Type</th><th>Change</th><th>Resulting Qty</th></tr></thead><tbody>${history}</tbody></table>`
+                  : `<p class="subtext">No stock movements recorded yet for this item.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ============ VIEW: ADD ITEM ============ */
+function viewAddItem() {
+  return `
+    <div class="page-head">
+      <div class="kicker">Add Item</div>
+      <h1>Add a new item to storage.</h1>
+      <p class="subtext">Give it a name, a starting quantity, and a low-stock threshold to get alerts.</p>
+    </div>
+
+    <div class="panel-box narrow">
+      <form class="stacked" onsubmit="return handleAddItem(event)">
+        <div class="field">
+          <label for="aiName">Item name</label>
+          <input id="aiName" type="text" placeholder="e.g. USB-C Cable" required>
+        </div>
+        <div class="form-row two">
+          <div class="field">
+            <label for="aiQty">Starting quantity</label>
+            <input id="aiQty" type="number" min="0" placeholder="0" required>
+          </div>
+          <div class="field">
+            <label for="aiThreshold">Low-stock threshold</label>
+            <input id="aiThreshold" type="number" min="0" placeholder="5" value="5" required>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">+ Add Item</button>
+      </form>
+    </div>
+  `;
+}
+
+function handleAddItem(e) {
+  e.preventDefault();
+  const name = document.getElementById('aiName').value.trim();
+  const quantity = Number(document.getElementById('aiQty').value);
+  const threshold = Number(document.getElementById('aiThreshold').value);
+  if (!name) return false;
+
+  const item = { id: nextItemId++, name, quantity, threshold };
+  state.items.push(item);
+  addLog(item, 'create', quantity);
+  showToast(`"${name}" added to inventory`);
+  navigate(`#/item/${item.id}`);
+  return false;
+}
+
+/* ============ VIEW: ADD STOCK ============ */
+function viewAddStock(itemIdParam) {
+  const preselect = itemIdParam ? Number(itemIdParam) : (state.items[0] ? state.items[0].id : null);
+
+  if (!state.items.length) {
+    return `
+      <div class="page-head"><div class="kicker">Add Stock</div><h1>Add stock to an item.</h1></div>
+      ${emptyState('No items yet', 'Add an item first before recording stock.', '#/add-item', 'Add an Item')}
+    `;
+  }
+
+  const options = state.items.map(i => `<option value="${i.id}" ${i.id === preselect ? 'selected' : ''}>${esc(i.name)} (${i.quantity} on hand)</option>`).join('');
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Add Stock</div>
+      <h1>Add stock to an item.</h1>
+      <p class="subtext">Pick an item and the quantity received.</p>
+    </div>
+
+    <div class="panel-box narrow">
+      <form class="stacked" onsubmit="return handleAddStock(event)">
+        <div class="field">
+          <label for="asItem">Item</label>
+          <select id="asItem">${options}</select>
+        </div>
+        <div class="field">
+          <label for="asQty">Quantity to add</label>
+          <input id="asQty" type="number" min="1" placeholder="e.g. 10" required>
+        </div>
+        <button class="btn btn-primary" type="submit">+ Add Stock</button>
+      </form>
+    </div>
+  `;
+}
+
+function wireAddStockSelect() {
+  const sel = document.getElementById('asItem');
+  if (!sel) return;
+}
+
+function handleAddStock(e) {
+  e.preventDefault();
+  const itemId = Number(document.getElementById('asItem').value);
+  const qty = Number(document.getElementById('asQty').value);
+  const item = findItem(itemId);
+  if (!item || qty <= 0) return false;
+
+  item.quantity += qty;
+  addLog(item, 'add', qty);
+  showToast(`${qty} added. New quantity: ${item.quantity}`);
+  navigate(`#/item/${item.id}`);
+  return false;
+}
+
+/* ============ VIEW: REMOVE STOCK ============ */
+function viewRemoveStock(itemIdParam) {
+  const preselect = itemIdParam ? Number(itemIdParam) : (state.items[0] ? state.items[0].id : null);
+
+  if (!state.items.length) {
+    return `
+      <div class="page-head"><div class="kicker">Remove Stock</div><h1>Remove stock from an item.</h1></div>
+      ${emptyState('No items yet', 'Add an item first before recording stock.', '#/add-item', 'Add an Item')}
+    `;
+  }
+
+  const options = state.items.map(i => `<option value="${i.id}" ${i.id === preselect ? 'selected' : ''}>${esc(i.name)} (${i.quantity} on hand)</option>`).join('');
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Remove Stock</div>
+      <h1>Remove stock from an item.</h1>
+      <p class="subtext">Pick an item and the quantity taken out. You can't remove more than what's on hand.</p>
+    </div>
+
+    <div class="panel-box narrow">
+      <form class="stacked" onsubmit="return handleRemoveStock(event)">
+        <div class="field">
+          <label for="rsItem">Item</label>
+          <select id="rsItem">${options}</select>
+        </div>
+        <div class="field">
+          <label for="rsQty">Quantity to remove</label>
+          <input id="rsQty" type="number" min="1" placeholder="e.g. 5" required>
+        </div>
+        <button class="btn btn-primary" type="submit">&minus; Remove Stock</button>
+      </form>
+    </div>
+  `;
+}
+
+function wireRemoveStockSelect() {
+  const sel = document.getElementById('rsItem');
+  if (!sel) return;
+}
+
+function handleRemoveStock(e) {
+  e.preventDefault();
+  const itemId = Number(document.getElementById('rsItem').value);
+  const qty = Number(document.getElementById('rsQty').value);
+  const item = findItem(itemId);
+  if (!item || qty <= 0) return false;
+
+  if (qty > item.quantity) {
+    showToast('Not enough stock!', true);
+    return false;
+  }
+
+  item.quantity -= qty;
+  addLog(item, 'remove', qty);
+  showToast(`${qty} removed. New quantity: ${item.quantity}`);
+  navigate(`#/item/${item.id}`);
+  return false;
+}
+
+/* ============ VIEW: ACTIVITY LOG ============ */
+function viewLog() {
+  const rows = state.log.map(l => `
+    <tr>
+      <td class="mono">#${l.seq}</td>
+      <td><span class="log-type ${l.type}">${l.type.toUpperCase()}</span></td>
+      <td><a href="#/item/${l.itemId}">${esc(l.itemName)}</a></td>
+      <td class="mono">${l.type === 'create' ? '&mdash;' : (l.type === 'add' ? '+' : '-') + l.qty}</td>
+      <td class="mono">${l.resultQty}</td>
+    </tr>`).join('');
+
+  return `
+    <div class="page-head">
+      <div class="kicker">Activity Log</div>
+      <h1>Every stock movement, in order.</h1>
+      <p class="subtext">A full history of items created, stock added, and stock removed.</p>
+    </div>
+
+    ${state.log.length ? `
+    <div class="panel-box">
+      <table class="data">
+        <thead><tr><th>#</th><th>Type</th><th>Item</th><th>Change</th><th>Resulting Qty</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>` : emptyState('No activity yet', 'Add an item or update stock to start building a log.')}
+  `;
+}
+
+/* ============ SHARED UI HELPERS ============ */
+function emptyState(title, sub, href, label) {
+  return `
+    <div class="empty">
+      <div class="big">${esc(title)}</div>
+      <p>${esc(sub)}</p>
+      ${href ? `<div style="margin-top:18px;"><a class="btn btn-primary" href="${href}">${esc(label)}</a></div>` : ''}
+    </div>`;
+}
+function notFound(title, href, label) {
+  return `<div class="page-head"><h1>${esc(title)}</h1></div>${emptyState('Nothing here', 'It may have been removed.', href, label)}`;
+}
+</script>
+</body>
+</html>
